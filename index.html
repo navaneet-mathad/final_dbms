@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HMS — Hospital Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+/* ─── TOKENS ─────────────────────────────────────────────────────── */
+:root {
+  --bg:           #f4f5f7;
+  --surface:      #ffffff;
+  --surface2:     #f8f9fb;
+  --surface3:     #f0f2f6;
+  --border:       #e2e5ec;
+  --border-strong:#c8cdd8;
+  --text:         #111827;
+  --text2:        #4b5563;
+  --text3:        #9ca3af;
+  --accent:       #1a5cb8;
+  --accent-light: #dbeafe;
+  --accent-dark:  #1246a0;
+  --green:        #0a6640;
+  --green-light:  #dcfce7;
+  --green-mid:    #16a34a;
+  --amber:        #92400e;
+  --amber-light:  #fef3c7;
+  --red:          #991b1b;
+  --red-light:    #fee2e2;
+  --coral:        #9a3412;
+  --coral-light:  #ffedd5;
+  --purple:       #5b21b6;
+  --purple-light: #ede9fe;
+  --sidebar-w:    240px;
+  --topbar-h:     54px;
+  --r:            6px;
+  --r-lg:         10px;
+  --shadow-sm:    0 1px 2px rgba(0,0,0,0.06);
+  --shadow:       0 1px 4px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 13.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font-family: inherit; }
+
+/* ─── SIDEBAR ────────────────────────────────────────────────────── */
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; width: var(--sidebar-w);
+  background: var(--surface); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; z-index: 200;
+}
+.sidebar-header {
+  padding: 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.logo-icon i { color: #fff; font-size: 17px; }
+.logo-name { font-size: 14px; font-weight: 700; letter-spacing: -0.3px; color: var(--text); }
+.logo-sub  { font-size: 10.5px; color: var(--text3); font-weight: 400; }
+
+.nav { flex: 1; overflow-y: auto; padding: 12px 10px; }
+.nav::-webkit-scrollbar { width: 3px; }
+.nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.nav-group-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text3);
+  padding: 0 8px; margin: 16px 0 5px;
+}
+.nav-group-label:first-child { margin-top: 4px; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: var(--r); cursor: pointer;
+  font-size: 13px; font-weight: 450; color: var(--text2);
+  transition: background 0.1s, color 0.1s; margin-bottom: 1px; user-select: none;
+}
+.nav-item:hover { background: var(--surface3); color: var(--text); }
+.nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+.nav-item i { font-size: 16px; flex-shrink: 0; width: 18px; text-align: center; }
+.nav-badge {
+  margin-left: auto; font-size: 10px; font-weight: 600;
+  background: var(--surface3); border: 1px solid var(--border);
+  border-radius: 20px; padding: 1px 6px; color: var(--text3);
+  font-variant-numeric: tabular-nums;
+}
+.nav-item.active .nav-badge { background: #bfdbfe; border-color: #93c5fd; color: var(--accent); }
+
+.sidebar-footer {
+  padding: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px;
+}
+.db-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: var(--r); cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface2);
+  transition: all 0.1s; font-size: 12.5px;
+}
+.db-pill:hover { background: var(--surface3); border-color: var(--border-strong); }
+.db-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); flex-shrink: 0; transition: all 0.2s; }
+.db-dot.on  { background: var(--green-mid); box-shadow: 0 0 0 3px rgba(22,163,74,0.18); }
+.db-dot.err { background: #ef4444; }
+.db-info { flex: 1; }
+.db-info strong { display: block; font-size: 12px; font-weight: 600; color: var(--text); }
+.db-info span   { font-size: 10.5px; color: var(--text3); }
+.user-pill {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 10px; border-radius: var(--r); cursor: pointer;
+  transition: background 0.1s;
+}
+.user-pill:hover { background: var(--surface3); }
+.user-av {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #3b82f6); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10.5px; font-weight: 700; flex-shrink: 0;
+}
+.user-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
+.user-role { font-size: 10.5px; color: var(--text3); }
+
+/* ─── MAIN ───────────────────────────────────────────────────────── */
+.main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  height: var(--topbar-h); padding: 0 24px;
+  background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.topbar-left { flex: 1; display: flex; align-items: center; gap: 10px; }
+.topbar-breadcrumb { font-size: 11.5px; color: var(--text3); font-weight: 500; }
+.topbar-sep { color: var(--border-strong); }
+.topbar-title { font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+.topbar-actions { display: flex; align-items: center; gap: 6px; }
+.t-btn {
+  height: 32px; padding: 0 10px; border-radius: var(--r);
+  border: 1px solid var(--border); background: var(--surface);
+  display: flex; align-items: center; gap: 5px;
+  cursor: pointer; color: var(--text2); font-size: 12.5px; font-weight: 500;
+  transition: all 0.1s; white-space: nowrap;
+}
+.t-btn:hover { background: var(--surface3); border-color: var(--border-strong); color: var(--text); }
+.t-btn i { font-size: 15px; }
+
+/* ─── CONTENT ────────────────────────────────────────────────────── */
+.content { padding: 22px 24px 48px; flex: 1; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ─── DASHBOARD STATS ────────────────────────────────────────────── */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 18px 20px;
+  display: flex; align-items: flex-start; gap: 14px;
+  box-shadow: var(--shadow-sm);
+  position: relative; overflow: hidden;
+}
+.kpi-card::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 2px; background: var(--kpi-color, var(--accent));
+}
+.kpi-icon {
+  width: 38px; height: 38px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; flex-shrink: 0;
+  background: var(--kpi-bg, var(--accent-light));
+  color: var(--kpi-color, var(--accent));
+}
+.kpi-val { font-size: 24px; font-weight: 700; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.kpi-label { font-size: 11.5px; color: var(--text3); margin-top: 3px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+.dash-panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-sm);
+}
+.dash-panel-hdr {
+  padding: 13px 18px; border-bottom: 1px solid var(--border);
+  font-size: 13px; font-weight: 600; color: var(--text);
+  display: flex; align-items: center; gap: 7px;
+}
+.dash-panel-hdr i { font-size: 15px; color: var(--text3); }
+.dash-panel-body { padding: 4px 0; }
+
+.act-row { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--border); }
+.act-row:last-child { border-bottom: none; }
+.act-av { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+.act-name { font-size: 13px; font-weight: 500; flex: 1; }
+.act-sub  { font-size: 11px; color: var(--text3); }
+.act-id   { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--text3); background: var(--surface3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); }
+
+.qs-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--border); }
+.qs-row:last-child { border-bottom: none; }
+.qs-label { font-size: 13px; color: var(--text2); font-weight: 450; display: flex; align-items: center; gap: 7px; }
+.qs-label i { font-size: 14px; color: var(--text3); }
+.qs-val { font-size: 15px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* ─── SECTION HEADER ─────────────────────────────────────────────── */
+.section-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+}
+.section-title { font-size: 14px; font-weight: 700; color: var(--text); flex: 1; }
+.section-count { font-size: 11.5px; color: var(--text3); background: var(--surface3); border: 1px solid var(--border); border-radius: 20px; padding: 2px 9px; font-weight: 600; }
+
+/* ─── CARD ───────────────────────────────────────────────────────── */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-sm);
+}
+.card-header {
+  padding: 13px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 9px;
+  background: var(--surface);
+}
+.card-header-icon { font-size: 16px; color: var(--text3); }
+.card-header-title { font-size: 13px; font-weight: 600; flex: 1; color: var(--text); }
+
+/* ─── ADD FORM ───────────────────────────────────────────────────── */
+.add-form {
+  padding: 14px 18px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+.form-row { display: grid; gap: 10px; }
+.fg-2 { grid-template-columns: repeat(2,1fr); }
+.fg-3 { grid-template-columns: repeat(3,1fr); }
+.fg-4 { grid-template-columns: repeat(4,1fr); }
+.form-field { display: flex; flex-direction: column; gap: 4px; }
+.form-label {
+  font-size: 10.5px; font-weight: 600; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.form-input, .form-select {
+  height: 33px; border-radius: var(--r);
+  border: 1px solid var(--border-strong); background: var(--surface);
+  color: var(--text); font-size: 13px; padding: 0 10px;
+  outline: none; width: 100%; transition: border 0.12s, box-shadow 0.12s;
+}
+.form-input:focus, .form-select:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,92,184,0.1);
+}
+.form-input::placeholder { color: var(--text3); }
+.form-actions { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+
+/* ─── BUTTONS ────────────────────────────────────────────────────── */
+.btn {
+  height: 32px; padding: 0 13px; border-radius: var(--r);
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text2); font-size: 12.5px; font-weight: 500;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  transition: all 0.1s; white-space: nowrap; font-family: inherit;
+}
+.btn:hover { background: var(--surface3); border-color: var(--border-strong); color: var(--text); }
+.btn-primary {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+}
+.btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.btn-danger { background: var(--red-light); color: var(--red); border-color: rgba(153,27,27,0.2); }
+.btn-danger:hover { background: var(--red); color: #fff; border-color: var(--red); }
+.btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+.btn i { font-size: 14px; }
+
+/* ─── TOOLBAR ────────────────────────────────────────────────────── */
+.toolbar {
+  padding: 10px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: var(--surface);
+}
+.search-box { position: relative; }
+.search-box i { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; pointer-events: none; }
+.search-input {
+  height: 31px; width: 220px; border-radius: var(--r);
+  border: 1px solid var(--border-strong); background: var(--surface2);
+  color: var(--text); font-size: 12.5px; padding: 0 10px 0 30px;
+  outline: none; transition: all 0.12s;
+}
+.search-input:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px rgba(26,92,184,0.08); }
+.chip-group { display: flex; gap: 4px; }
+.chip {
+  height: 27px; padding: 0 10px; border-radius: 20px;
+  border: 1px solid var(--border); background: var(--surface2);
+  font-size: 12px; font-weight: 500; color: var(--text2); cursor: pointer;
+  transition: all 0.1s; white-space: nowrap;
+}
+.chip:hover { background: var(--surface3); border-color: var(--border-strong); }
+.chip.on { background: var(--accent-light); color: var(--accent); border-color: #93c5fd; font-weight: 600; }
+.toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.rec-count { font-size: 11.5px; color: var(--text3); font-weight: 500; }
+
+/* ─── TABLE ──────────────────────────────────────────────────────── */
+.table-scroll { overflow-x: auto; }
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 13px; min-width: 500px;
+}
+thead tr { background: var(--surface2); }
+thead th {
+  padding: 9px 14px; text-align: left;
+  font-size: 11px; font-weight: 700; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+thead th:first-child { padding-left: 18px; }
+thead th:last-child  { padding-right: 18px; }
+
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.08s;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #f7f8fb; }
+
+tbody td { padding: 11px 14px; vertical-align: middle; }
+tbody td:first-child { padding-left: 18px; }
+tbody td:last-child  { padding-right: 18px; }
+
+.col-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px; color: var(--text3); font-weight: 500;
+  white-space: nowrap;
+}
+.col-name { display: flex; align-items: center; gap: 9px; }
+.col-name-text { font-weight: 600; color: var(--text); }
+.col-sub  { font-size: 11.5px; color: var(--text3); margin-top: 1px; }
+.col-mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text2); }
+.col-dim  { color: var(--text2); font-size: 13px; }
+.col-amt  { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* avatar */
+.av {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; flex-shrink: 0;
+}
+
+/* badges */
+.badge {
+  display: inline-flex; align-items: center;
+  font-size: 11px; font-weight: 600; padding: 2px 8px;
+  border-radius: 20px; white-space: nowrap; border: 1px solid transparent;
+}
+.b-blue   { background: var(--accent-light); color: var(--accent);  border-color: #bfdbfe; }
+.b-green  { background: var(--green-light);  color: var(--green);   border-color: #bbf7d0; }
+.b-amber  { background: var(--amber-light);  color: var(--amber);   border-color: #fde68a; }
+.b-red    { background: var(--red-light);    color: var(--red);     border-color: #fecaca; }
+.b-coral  { background: var(--coral-light);  color: var(--coral);   border-color: #fed7aa; }
+.b-purple { background: var(--purple-light); color: var(--purple);  border-color: #ddd6fe; }
+.b-gray   { background: var(--surface3);     color: var(--text2);   border-color: var(--border); }
+
+/* row actions */
+.row-actions { display: flex; gap: 4px; justify-content: flex-end; }
+.act-btn {
+  width: 27px; height: 27px; border-radius: var(--r);
+  border: 1px solid var(--border); background: transparent;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--text3); font-size: 13px; transition: all 0.1s;
+}
+.act-btn:hover { background: var(--surface3); color: var(--text); border-color: var(--border-strong); }
+.act-btn.del:hover { background: var(--red-light); color: var(--red); border-color: #fca5a5; }
+
+/* empty */
+.empty {
+  padding: 56px 20px; text-align: center; color: var(--text3);
+}
+.empty i { font-size: 36px; display: block; margin-bottom: 10px; }
+.empty p { font-size: 13.5px; }
+
+/* loading */
+.loading { display: flex; align-items: center; justify-content: center; padding: 44px; gap: 10px; color: var(--text3); font-size: 13px; }
+.spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* pagination */
+.pagination {
+  padding: 10px 18px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface2);
+}
+.page-info { font-size: 12px; color: var(--text3); font-weight: 500; }
+.page-btns { display: flex; gap: 3px; }
+.pgbtn {
+  min-width: 28px; height: 28px; padding: 0 6px; border-radius: var(--r);
+  border: 1px solid var(--border); background: var(--surface);
+  font-size: 12px; font-weight: 500; color: var(--text2); cursor: pointer; transition: all 0.1s;
+}
+.pgbtn:hover:not(:disabled) { background: var(--surface3); }
+.pgbtn.cur { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pgbtn:disabled { opacity: 0.38; cursor: default; }
+
+/* ─── MODALS ─────────────────────────────────────────────────────── */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  z-index: 500; display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.15s;
+  backdrop-filter: blur(2px);
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--surface); border-radius: var(--r-lg);
+  width: 460px; max-width: 96vw;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2), 0 0 0 1px rgba(0,0,0,0.06);
+  transform: translateY(8px) scale(0.99); transition: transform 0.15s;
+}
+.overlay.open .modal { transform: translateY(0) scale(1); }
+.modal-hdr {
+  padding: 16px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 9px;
+}
+.modal-hdr-title { font-size: 14px; font-weight: 700; flex: 1; }
+.modal-body { padding: 18px; }
+.modal-ftr {
+  padding: 12px 18px; border-top: 1px solid var(--border);
+  display: flex; gap: 8px; justify-content: flex-end;
+  background: var(--surface2); border-radius: 0 0 var(--r-lg) var(--r-lg);
+}
+.close-btn {
+  width: 26px; height: 26px; border-radius: var(--r); border: 1px solid var(--border);
+  background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--text3); font-size: 14px; transition: all 0.1s;
+}
+.close-btn:hover { background: var(--surface3); color: var(--text); }
+
+/* connect modal */
+.conn-label { font-size: 10.5px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 5px; }
+.test-msg { padding: 9px 12px; border-radius: var(--r); font-size: 12.5px; margin-top: 12px; display: none; font-weight: 500; }
+.test-msg.ok  { background: var(--green-light); color: var(--green); border: 1px solid #bbf7d0; display: block; }
+.test-msg.err { background: var(--red-light);   color: var(--red);   border: 1px solid #fecaca; display: block; }
+
+/* ─── SQL PAGE ───────────────────────────────────────────────────── */
+.sql-editor {
+  width: 100%; min-height: 130px; padding: 13px 14px;
+  border: 1px solid var(--border-strong); border-radius: var(--r);
+  background: #0f172a; color: #e2e8f0;
+  font-family: 'JetBrains Mono', monospace; font-size: 13px;
+  outline: none; resize: vertical; transition: border 0.12s; line-height: 1.6;
+}
+.sql-editor:focus { border-color: var(--accent); }
+
+/* ─── TOAST ──────────────────────────────────────────────────────── */
+.toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 7px; }
+.toast {
+  padding: 9px 14px; border-radius: var(--r-lg); font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 8px; min-width: 210px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.18); animation: ta 0.2s ease;
+}
+.toast i { font-size: 15px; }
+.toast.success { background: var(--green);  color: #fff; }
+.toast.error   { background: var(--red);    color: #fff; }
+.toast.warning { background: #d97706;       color: #fff; }
+@keyframes ta { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-icon"><i class="ti ti-heart-rate-monitor"></i></div>
+    <div>
+      <div class="logo-name">HMS</div>
+      <div class="logo-sub">Hospital Management</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-group-label">Overview</div>
+    <div class="nav-item active" data-page="dashboard"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+
+    <div class="nav-group-label">Clinical</div>
+    <div class="nav-item" data-page="patients"><i class="ti ti-users"></i> Patients <span class="nav-badge" id="nb-patients">–</span></div>
+    <div class="nav-item" data-page="doctors"><i class="ti ti-stethoscope"></i> Doctors <span class="nav-badge" id="nb-doctors">–</span></div>
+    <div class="nav-item" data-page="appointments"><i class="ti ti-calendar-event"></i> Appointments <span class="nav-badge" id="nb-appointments">–</span></div>
+
+    <div class="nav-group-label">Operations</div>
+    <div class="nav-item" data-page="departments"><i class="ti ti-building-hospital"></i> Departments <span class="nav-badge" id="nb-departments">–</span></div>
+    <div class="nav-item" data-page="staff"><i class="ti ti-id-badge"></i> Staff <span class="nav-badge" id="nb-staff">–</span></div>
+    <div class="nav-item" data-page="inventory"><i class="ti ti-package"></i> Inventory <span class="nav-badge" id="nb-inventory">–</span></div>
+    <div class="nav-item" data-page="billing"><i class="ti ti-receipt"></i> Billing <span class="nav-badge" id="nb-billing">–</span></div>
+
+    <div class="nav-group-label">Tools</div>
+    <div class="nav-item" data-page="query"><i class="ti ti-terminal-2"></i> SQL Query</div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="db-pill" onclick="openModal('connect-modal')">
+      <div class="db-dot" id="db-dot"></div>
+      <div class="db-info">
+        <strong id="db-label">Not connected</strong>
+        <span id="db-sub">Click to connect</span>
+      </div>
+      <i class="ti ti-plug" style="font-size:14px;color:var(--text3);"></i>
+    </div>
+    <div class="user-pill">
+      <div class="user-av">AD</div>
+      <div>
+        <div class="user-name">Admin</div>
+        <div class="user-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-breadcrumb">HMS</span>
+      <span class="topbar-sep">/</span>
+      <span class="topbar-title" id="page-title">Dashboard</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="t-btn" onclick="refreshPage()"><i class="ti ti-refresh"></i> Refresh</button>
+      <button class="t-btn" onclick="openModal('connect-modal')"><i class="ti ti-database"></i> Database</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card" style="--kpi-color:#1a5cb8;--kpi-bg:#dbeafe;">
+          <div class="kpi-icon"><i class="ti ti-users"></i></div>
+          <div><div class="kpi-val" id="ds-patients">–</div><div class="kpi-label">Patients</div></div>
+        </div>
+        <div class="kpi-card" style="--kpi-color:#0a6640;--kpi-bg:#dcfce7;">
+          <div class="kpi-icon"><i class="ti ti-stethoscope"></i></div>
+          <div><div class="kpi-val" id="ds-doctors">–</div><div class="kpi-label">Doctors</div></div>
+        </div>
+        <div class="kpi-card" style="--kpi-color:#92400e;--kpi-bg:#fef3c7;">
+          <div class="kpi-icon"><i class="ti ti-calendar-event"></i></div>
+          <div><div class="kpi-val" id="ds-appointments">–</div><div class="kpi-label">Appointments</div></div>
+        </div>
+        <div class="kpi-card" style="--kpi-color:#9a3412;--kpi-bg:#ffedd5;">
+          <div class="kpi-icon"><i class="ti ti-receipt"></i></div>
+          <div><div class="kpi-val" id="ds-billing">–</div><div class="kpi-label">Bills</div></div>
+        </div>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-panel">
+          <div class="dash-panel-hdr"><i class="ti ti-activity"></i> Recent Patients</div>
+          <div class="dash-panel-body" id="dash-activity">
+            <div class="empty"><i class="ti ti-plug-connected-x"></i><p>Connect to database to see activity</p></div>
+          </div>
+        </div>
+        <div class="dash-panel">
+          <div class="dash-panel-hdr"><i class="ti ti-chart-bar"></i> Quick Stats</div>
+          <div class="dash-panel-body">
+            <div class="qs-row"><span class="qs-label"><i class="ti ti-id-badge"></i>Staff</span><span class="qs-val" id="ds-staff">–</span></div>
+            <div class="qs-row"><span class="qs-label"><i class="ti ti-building-hospital"></i>Departments</span><span class="qs-val" id="ds-depts">–</span></div>
+            <div class="qs-row"><span class="qs-label"><i class="ti ti-package"></i>Inventory items</span><span class="qs-val" id="ds-inventory">–</span></div>
+            <div class="qs-row"><span class="qs-label"><i class="ti ti-currency-rupee"></i>Bills raised</span><span class="qs-val" id="ds-billing2">–</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PATIENTS ══ -->
+    <div class="page" id="page-patients">
+      <div class="card">
+        <div class="card-header">
+          <i class="ti ti-user-plus card-header-icon"></i>
+          <span class="card-header-title">Add New Patient</span>
+          <button class="btn btn-sm" onclick="toggleForm('pf')"><i class="ti ti-chevron-down"></i></button>
+        </div>
+        <div class="add-form" id="pf">
+          <div class="form-row fg-4">
+            <div class="form-field"><div class="form-label">Full name *</div><input class="form-input" id="p-name" placeholder="e.g. Amit Verma"/></div>
+            <div class="form-field"><div class="form-label">Phone *</div><input class="form-input" id="p-phone" placeholder="9000000001"/></div>
+            <div class="form-field"><div class="form-label">Age</div><input class="form-input" id="p-age" placeholder="30" type="number" min="0"/></div>
+            <div class="form-field"><div class="form-label">Blood Group</div>
+              <select class="form-select" id="p-blood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addRecord('patients',{name:v('p-name'),phone:v('p-phone'),age:v('p-age'),blood_group:v('p-blood')},['p-name','p-phone'])"><i class="ti ti-plus"></i> Add Patient</button>
+            <button class="btn" onclick="clearForm(['p-name','p-phone','p-age'])">Clear</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-box"><i class="ti ti-search"></i><input class="search-input" placeholder="Search patients…" oninput="clientSearch(this,'patients-tbody')"/></div>
+          <div class="chip-group">
+            <button class="chip on" onclick="setChip(this,'patients-tbody','blood_group','')">All</button>
+            <button class="chip" onclick="setChip(this,'patients-tbody','blood_group','O+')">O+</button>
+            <button class="chip" onclick="setChip(this,'patients-tbody','blood_group','A+')">A+</button>
+            <button class="chip" onclick="setChip(this,'patients-tbody','blood_group','B+')">B+</button>
+          </div>
+          <div class="toolbar-right"><span class="rec-count" id="patients-count"></span></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th style="width:80px">ID</th><th>Name</th><th style="width:140px">Phone</th><th style="width:80px">Age</th><th style="width:100px">Blood Group</th><th style="width:80px;text-align:right">Actions</th></tr></thead>
+            <tbody id="patients-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="patients-pg"></div>
+      </div>
+    </div>
+
+    <!-- ══ DOCTORS ══ -->
+    <div class="page" id="page-doctors">
+      <div class="card">
+        <div class="card-header">
+          <i class="ti ti-stethoscope card-header-icon"></i>
+          <span class="card-header-title">Add New Doctor</span>
+          <button class="btn btn-sm" onclick="toggleForm('df')"><i class="ti ti-chevron-down"></i></button>
+        </div>
+        <div class="add-form" id="df">
+          <div class="form-row fg-4">
+            <div class="form-field"><div class="form-label">Full name *</div><input class="form-input" id="d-name" placeholder="Dr. Priya Sharma"/></div>
+            <div class="form-field"><div class="form-label">Specialization *</div><input class="form-input" id="d-spec" placeholder="Cardiology"/></div>
+            <div class="form-field"><div class="form-label">Email</div><input class="form-input" id="d-email" placeholder="dr@hospital.in" type="email"/></div>
+            <div class="form-field"><div class="form-label">Dept ID</div><input class="form-input" id="d-dept" placeholder="1" type="number"/></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addRecord('doctors',{name:v('d-name'),specialization:v('d-spec'),email:v('d-email'),dept_id:v('d-dept')},['d-name','d-spec'])"><i class="ti ti-plus"></i> Add Doctor</button>
+            <button class="btn" onclick="clearForm(['d-name','d-spec','d-email','d-dept'])">Clear</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-box"><i class="ti ti-search"></i><input class="search-input" placeholder="Search doctors…" oninput="clientSearch(this,'doctors-tbody')"/></div>
+          <div class="toolbar-right"><span class="rec-count" id="doctors-count"></span></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th style="width:80px">ID</th><th>Name</th><th style="width:160px">Specialization</th><th>Email</th><th style="width:90px">Dept ID</th><th style="width:80px;text-align:right">Actions</th></tr></thead>
+            <tbody id="doctors-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="doctors-pg"></div>
+      </div>
+    </div>
+
+    <!-- ══ APPOINTMENTS ══ -->
+    <div class="page" id="page-appointments">
+      <div class="card">
+        <div class="card-header">
+          <i class="ti ti-calendar-plus card-header-icon"></i>
+          <span class="card-header-title">Book Appointment</span>
+          <button class="btn btn-sm" onclick="toggleForm('af')"><i class="ti ti-chevron-down"></i></button>
+        </div>
+        <div class="add-form" id="af">
+          <div class="form-row fg-4">
+            <div class="form-field"><div class="form-label">Patient ID *</div><input class="form-input" id="a-pid" placeholder="1" type="number"/></div>
+            <div class="form-field"><div class="form-label">Doctor ID *</div><input class="form-input" id="a-did" placeholder="1" type="number"/></div>
+            <div class="form-field"><div class="form-label">Date *</div><input class="form-input" id="a-date" type="date"/></div>
+            <div class="form-field"><div class="form-label">Reason</div><input class="form-input" id="a-reason" placeholder="Routine checkup"/></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addRecord('appointments',{p_id:v('a-pid'),d_id:v('a-did'),a_date:v('a-date'),reason:v('a-reason')},['a-pid','a-did','a-date'])"><i class="ti ti-plus"></i> Book</button>
+            <button class="btn" onclick="clearForm(['a-pid','a-did','a-date','a-reason'])">Clear</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-box"><i class="ti ti-search"></i><input class="search-input" placeholder="Search appointments…" oninput="clientSearch(this,'appts-tbody')"/></div>
+          <div class="toolbar-right"><span class="rec-count" id="appointments-count"></span></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th style="width:80px">ID</th><th style="width:110px">Patient ID</th><th style="width:110px">Doctor ID</th><th style="width:140px">Date</th><th>Reason</th><th style="width:80px;text-align:right">Actions</th></tr></thead>
+            <tbody id="appts-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="appointments-pg"></div>
+      </div>
+    </div>
+
+    <!-- ══ DEPARTMENTS ══ -->
+    <div class="page" id="page-departments">
+      <div class="card">
+        <div class="card-header">
+          <i class="ti ti-building-plus card-header-icon"></i>
+          <span class="card-header-title">Add Department</span>
+          <button class="btn btn-sm" onclick="toggleForm('deptf')"><i class="ti ti-chevron-down"></i></button>
+        </div>
+        <div class="add-form" id="deptf">
+          <div class="form-row fg-2">
+            <div class="form-field"><div class="form-label">Department name *</div><input class="form-input" id="dept-name" placeholder="Cardiology"/></div>
+            <div class="form-field"><div class="form-label">Location</div><input class="form-input" id="dept-loc" placeholder="Block A, Floor 2"/></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addRecord('departments',{name:v('dept-name'),location:v('dept-loc')},['dept-name'])"><i class="ti ti-plus"></i> Add</button>
+            <button class="btn" onclick="clearForm(['dept-name','dept-loc'])">Clear</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-box"><i class="ti ti-search"></i><input class="search-input" placeholder="Search departments…" oninput="clientSearch(this,'depts-tbody')"/></div>
+          <div class="toolbar-right"><span class="rec-count" id="departments-count"></span></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th style="width:80px">ID</th><th>Department Name</th><th>Location</th><th style="width:80px;text-align:right">Actions</th></tr></thead>
+            <tbody id="depts-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="departments-pg"></div>
+      </div>
+    </div>
+
+    <!-- ══ STAFF ══ -->
+    <div class="page" id="page-staff">
+      <div class="card">
+        <div class="card-header">
+          <i class="ti ti-id-badge card-header-icon"></i>
+          <span class="card-header-title">Add Staff Member</span>
+          <button class="btn btn-sm" onclick="toggleForm('stf')"><i class="ti ti-chevron-down"></i></button>
+        </div>
+        <div class="add-form" id="stf">
+          <div class="form-row fg-3">
+            <div class="form-field"><div class="form-label">Full name *</div><input class="form-input" id="st-name" placeholder="Ravi Kumar"/></div>
+            <div class="form-field"><div class="form-label">Role *</div><input class="form-input" id="st-role" placeholder="Nurse / Technician / Admin"/></div>
+            <div class="form-field"><div class="form-label">Shift time</div><input class="form-input" id="st-shift" placeholder="08:00 – 16:00"/></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addRecord('staff',{name:v('st-name'),role:v('st-role'),shift_time:v('st-shift')},['st-name','st-role'])"><i class="ti ti-plus"></i> Add Staff</button>
+            <button class="btn" onclick="clearForm(['st-name','st-role','st-shift'])">Clear</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-box"><i class="ti ti-search"></i><input class="search-input" placeholder="Search staff…" oninput="clientSearch(this,'staff-tbody')"/></div>
+          <div class="toolbar-right"><span class="rec-count" id="staff-count"></span></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th style="width:80px">ID</th><th>Name</th><th style="width:180px">Role</th><th style="width:180px">Shift Time</th><th style="width:80px;text-align:right">Actions</th></tr></thead>
+            <tbody id="staff-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="staff-pg"></div>
+      </div>
+    </div>
+
+    <!-- ══ INVENTORY ══ -->
+    <div class="page" id="page-inventory">
+      <div class="card">
+        <div class="card-header">
+          <i class="ti ti-package card-header-icon"></i>
+          <span class="card-header-title">Add Inventory Item</span>
+          <button class="btn btn-sm" onclick="toggleForm('invf')"><i class="ti ti-chevron-down"></i></button>
+        </div>
+        <div class="add-form" id="invf">
+          <div class="form-row fg-3">
+            <div class="form-field"><div class="form-label">Item name *</div><input class="form-input" id="inv-name" placeholder="Paracetamol 500mg"/></div>
+            <div class="form-field"><div class="form-label">Quantity *</div><input class="form-input" id="inv-qty" placeholder="500" type="number" min="0"/></div>
+            <div class="form-field"><div class="form-label">Expiry date</div><input class="form-input" id="inv-exp" type="date"/></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addRecord('inventory',{item_name:v('inv-name'),qty:v('inv-qty'),expiry_date:v('inv-exp')},['inv-name','inv-qty'])"><i class="ti ti-plus"></i> Add Item</button>
+            <button class="btn" onclick="clearForm(['inv-name','inv-qty','inv-exp'])">Clear</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-box"><i class="ti ti-search"></i><input class="search-input" placeholder="Search inventory…" oninput="clientSearch(this,'inv-tbody')"/></div>
+          <div class="chip-group">
+            <button class="chip on" onclick="invFilter(this,'all')">All</button>
+            <button class="chip" onclick="invFilter(this,'low')">Low stock &lt;100</button>
+          </div>
+          <div class="toolbar-right"><span class="rec-count" id="inventory-count"></span></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th style="width:80px">ID</th><th>Item Name</th><th style="width:130px">Quantity</th><th style="width:150px">Expiry Date</th><th style="width:80px;text-align:right">Actions</th></tr></thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="inventory-pg"></div>
+      </div>
+    </div>
+
+    <!-- ══ BILLING ══ -->
+    <div class="page" id="page-billing">
+      <div class="card">
+        <div class="card-header">
+          <i class="ti ti-receipt card-header-icon"></i>
+          <span class="card-header-title">Create Bill</span>
+          <button class="btn btn-sm" onclick="toggleForm('bif')"><i class="ti ti-chevron-down"></i></button>
+        </div>
+        <div class="add-form" id="bif">
+          <div class="form-row fg-3">
+            <div class="form-field"><div class="form-label">Patient ID *</div><input class="form-input" id="b-pid" placeholder="1" type="number"/></div>
+            <div class="form-field"><div class="form-label">Amount (₹) *</div><input class="form-input" id="b-amt" placeholder="5000" type="number"/></div>
+            <div class="form-field"><div class="form-label">Payment mode</div>
+              <select class="form-select" id="b-mode"><option>Cash</option><option>Card</option><option>UPI</option><option>Insurance</option></select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addRecord('billing',{p_id:v('b-pid'),amount:v('b-amt'),payment_mode:v('b-mode')},['b-pid','b-amt'])"><i class="ti ti-plus"></i> Create Bill</button>
+            <button class="btn" onclick="clearForm(['b-pid','b-amt'])">Clear</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-box"><i class="ti ti-search"></i><input class="search-input" placeholder="Search billing…" oninput="clientSearch(this,'bill-tbody')"/></div>
+          <div class="chip-group">
+            <button class="chip on" onclick="setChip(this,'bill-tbody','payment_mode','')">All</button>
+            <button class="chip" onclick="setChip(this,'bill-tbody','payment_mode','Cash')">Cash</button>
+            <button class="chip" onclick="setChip(this,'bill-tbody','payment_mode','Card')">Card</button>
+            <button class="chip" onclick="setChip(this,'bill-tbody','payment_mode','UPI')">UPI</button>
+          </div>
+          <div class="toolbar-right"><span class="rec-count" id="billing-count"></span></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th style="width:80px">ID</th><th style="width:120px">Patient ID</th><th style="width:150px">Amount</th><th style="width:160px">Payment Mode</th><th style="width:80px;text-align:right">Actions</th></tr></thead>
+            <tbody id="bill-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="billing-pg"></div>
+      </div>
+    </div>
+
+    <!-- ══ SQL QUERY ══ -->
+    <div class="page" id="page-query">
+      <div class="card">
+        <div class="card-header">
+          <i class="ti ti-terminal-2 card-header-icon"></i>
+          <span class="card-header-title">SQL Query Runner</span>
+        </div>
+        <div style="padding:16px 18px;border-bottom:1px solid var(--border);">
+          <textarea class="sql-editor" id="sql-editor" placeholder="SELECT * FROM patients LIMIT 10;"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center;">
+            <button class="btn btn-primary" onclick="runQuery()"><i class="ti ti-player-play"></i> Run</button>
+            <button class="btn" onclick="document.getElementById('sql-editor').value=''"><i class="ti ti-x"></i> Clear</button>
+            <div style="margin-left:auto;display:flex;gap:5px;">
+              <button class="btn btn-sm" onclick="ins('SELECT * FROM ')">SELECT</button>
+              <button class="btn btn-sm" onclick="ins('INSERT INTO  VALUES ()')">INSERT</button>
+              <button class="btn btn-sm" onclick="ins('UPDATE  SET  WHERE id=')">UPDATE</button>
+              <button class="btn btn-sm" onclick="ins('DELETE FROM  WHERE id=')">DELETE</button>
+            </div>
+          </div>
+        </div>
+        <div id="query-result" style="padding:0 18px 18px;">
+          <div class="empty" style="padding:40px 0;"><i class="ti ti-terminal-2"></i><p>Run a query to see results</p></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ══ CONNECT MODAL ══ -->
+<div class="overlay" id="connect-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <i class="ti ti-database" style="font-size:17px;color:var(--text3);"></i>
+      <span class="modal-hdr-title">Database Connection</span>
+      <button class="close-btn" onclick="closeModal('connect-modal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="conn-label">Backend API URL</div>
+      <input class="form-input" id="conn-api" placeholder="http://localhost:3000" style="width:100%;"/>
+      <div style="font-size:11.5px;color:var(--text3);margin-top:5px;">Your Node.js backend URL — run <code style="background:var(--surface3);padding:1px 5px;border-radius:3px;font-size:11px;">node server.js</code> first</div>
+      <div id="test-msg" class="test-msg"></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn" onclick="closeModal('connect-modal')">Cancel</button>
+      <button class="btn" onclick="testConn()"><i class="ti ti-plug"></i> Test</button>
+      <button class="btn btn-primary" onclick="saveConn()"><i class="ti ti-check"></i> Connect</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DELETE MODAL ══ -->
+<div class="overlay" id="delete-modal">
+  <div class="modal" style="width:380px;">
+    <div class="modal-hdr">
+      <i class="ti ti-alert-triangle" style="font-size:17px;color:var(--red);"></i>
+      <span class="modal-hdr-title">Confirm Delete</span>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text2);font-size:13.5px;">Are you sure you want to delete this record? This cannot be undone.</p>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn" onclick="closeModal('delete-modal')">Cancel</button>
+      <button class="btn btn-danger" id="confirm-del"><i class="ti ti-trash"></i> Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+/* ── STATE ─────────────────────────────────────────────────── */
+const S = {
+  api: localStorage.getItem('hms_api') || 'http://localhost:3000',
+  connected: false, page: 'dashboard',
+  data: {}, search: {}, chips: {}, invMode: 'all'
+};
+
+/* ── COLORS ────────────────────────────────────────────────── */
+const PALETTES = [
+  {bg:'#dbeafe',fg:'#1a5cb8'},{bg:'#dcfce7',fg:'#0a6640'},
+  {bg:'#fef3c7',fg:'#92400e'},{bg:'#ede9fe',fg:'#5b21b6'},
+  {bg:'#ffedd5',fg:'#9a3412'},{bg:'#fce7f3',fg:'#831843'}
+];
+function pal(s){ let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))%PALETTES.length; return PALETTES[h]; }
+function ini(n){ return String(n).split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2)||'?'; }
+function avHtml(name){ const p=pal(name); return `<div class="av" style="background:${p.bg};color:${p.fg};">${ini(name)}</div>`; }
+
+/* ── NAVIGATION ────────────────────────────────────────────── */
+const TITLES = { dashboard:'Dashboard', patients:'Patients', doctors:'Doctors', appointments:'Appointments', departments:'Departments', staff:'Staff', inventory:'Inventory', billing:'Billing', query:'SQL Query' };
+document.querySelectorAll('.nav-item').forEach(el => el.addEventListener('click', () => go(el.dataset.page)));
+
+function go(pg) {
+  document.querySelectorAll('.nav-item').forEach(e => e.classList.toggle('active', e.dataset.page === pg));
+  document.querySelectorAll('.page').forEach(e => e.classList.toggle('active', e.id === 'page-' + pg));
+  document.getElementById('page-title').textContent = TITLES[pg] || pg;
+  S.page = pg;
+  if (S.connected && pg !== 'dashboard' && pg !== 'query') loadTbl(pg);
+  if (pg === 'dashboard' && S.connected) loadDash();
+}
+
+/* ── API ───────────────────────────────────────────────────── */
+async function api(ep, method='GET', body=null) {
+  const url = S.api.replace(/\/$/, '') + ep;
+  const o = { method, headers: {'Content-Type':'application/json'} };
+  if (body) o.body = JSON.stringify(body);
+  const r = await fetch(url, o);
+  if (!r.ok) throw new Error(`HTTP ${r.status}: ${await r.text()}`);
+  return r.json();
+}
+
+/* ── CONNECTION ────────────────────────────────────────────── */
+function openModal(id) {
+  if (id === 'connect-modal') {
+    document.getElementById('conn-api').value = S.api;
+    const m = document.getElementById('test-msg'); m.className = 'test-msg'; m.textContent = '';
+  }
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+async function testConn() {
+  const url = document.getElementById('conn-api').value.trim();
+  const m = document.getElementById('test-msg');
+  m.className = 'test-msg'; m.textContent = 'Testing…'; m.style.display = 'block';
+  try {
+    const r = await fetch(url.replace(/\/$/,'') + '/api/tables');
+    if (r.ok) { m.className = 'test-msg ok'; m.textContent = '✓ Connection successful!'; }
+    else       { m.className = 'test-msg err'; m.textContent = '✗ Server responded with error ' + r.status; }
+  } catch(e) { m.className = 'test-msg err'; m.textContent = '✗ ' + e.message; }
+}
+async function saveConn() {
+  S.api = document.getElementById('conn-api').value.trim();
+  localStorage.setItem('hms_api', S.api);
+  closeModal('connect-modal');
+  await connect();
+}
+async function connect() {
+  try {
+    const r = await fetch(S.api.replace(/\/$/,'') + '/api/patients');
+    if (!r.ok) throw new Error('Server error ' + r.status);
+    S.connected = true;
+    setDb(true, S.api.replace(/^https?:\/\//,'').split('/')[0]);
+    toast('Connected to database', 'success');
+    loadDash();
+    if (S.page !== 'dashboard') loadTbl(S.page);
+  } catch(e) {
+    S.connected = false; setDb(false,'Connection failed');
+    toast('Cannot connect: ' + e.message, 'error');
+  }
+}
+function setDb(ok, label) {
+  document.getElementById('db-dot').className = 'db-dot' + (ok?' on':' err');
+  document.getElementById('db-label').textContent = ok ? label : 'Not connected';
+  document.getElementById('db-sub').textContent = ok ? 'Connected' : 'Click to connect';
+}
+
+/* ── TABLE MAP ─────────────────────────────────────────────── */
+const TM = {
+  patients:     { tbody:'patients-tbody',  count:'patients-count',     badge:'nb-patients',     render: rPatients },
+  doctors:      { tbody:'doctors-tbody',   count:'doctors-count',      badge:'nb-doctors',      render: rDoctors },
+  appointments: { tbody:'appts-tbody',     count:'appointments-count', badge:'nb-appointments', render: rAppts },
+  departments:  { tbody:'depts-tbody',     count:'departments-count',  badge:'nb-departments',  render: rDepts },
+  staff:        { tbody:'staff-tbody',     count:'staff-count',        badge:'nb-staff',        render: rStaff },
+  inventory:    { tbody:'inv-tbody',       count:'inventory-count',    badge:'nb-inventory',    render: rInventory },
+  billing:      { tbody:'bill-tbody',      count:'billing-count',      badge:'nb-billing',      render: rBilling },
+};
+
+async function loadTbl(t) {
+  const c = TM[t]; if (!c) return;
+  document.getElementById(c.tbody).innerHTML = '<tr><td colspan="10"><div class="loading"><div class="spinner"></div> Loading…</div></td></tr>';
+  try {
+    const d = await api('/api/' + t);
+    S.data[t] = Array.isArray(d) ? d : (d.data||d.rows||[]);
+    drawTbl(t);
+  } catch(e) {
+    document.getElementById(c.tbody).innerHTML = `<tr><td colspan="10"><div class="empty"><i class="ti ti-alert-circle"></i><p>Error: ${e.message}</p></div></td></tr>`;
+  }
+}
+
+function drawTbl(t) {
+  const c = TM[t]; if (!c) return;
+  let rows = S.data[t] || [];
+  const cf = S.chips[c.tbody];
+  if (cf?.key && cf?.val) rows = rows.filter(r => String(r[cf.key]||'').toLowerCase() === cf.val.toLowerCase());
+  const sq = (S.search[c.tbody]||'').toLowerCase();
+  if (sq) rows = rows.filter(r => Object.values(r).some(v => String(v||'').toLowerCase().includes(sq)));
+  const cnt = document.getElementById(c.count);
+  const bdg = document.getElementById(c.badge);
+  if (cnt) cnt.textContent = rows.length + ' record' + (rows.length !== 1 ? 's' : '');
+  if (bdg) bdg.textContent = (S.data[t]||[]).length;
+  c.render(rows);
+}
+
+/* ── RENDERERS ─────────────────────────────────────────────── */
+function fmtDate(d) { if (!d) return '–'; try { return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); } catch { return d; } }
+function del$(t,id) { return `<div class="row-actions"><button class="act-btn del" title="Delete" onclick="askDelete('${t}',${id})"><i class="ti ti-trash"></i></button></div>`; }
+function bloodBadge(b) { const m={'A+':'b-blue','A-':'b-blue','B+':'b-green','B-':'b-green','AB+':'b-purple','AB-':'b-purple','O+':'b-coral','O-':'b-coral'}; return b?`<span class="badge ${m[b]||'b-gray'}">${b}</span>`:'–'; }
+
+function rPatients(rows) {
+  const tb = document.getElementById('patients-tbody');
+  if (!rows.length) { tb.innerHTML='<tr><td colspan="6"><div class="empty"><i class="ti ti-users"></i><p>No patients found</p></div></td></tr>'; return; }
+  tb.innerHTML = rows.map(r => `<tr>
+    <td class="col-id">#${String(r.id).padStart(3,'0')}</td>
+    <td><div class="col-name">${avHtml(r.name||'')}<span class="col-name-text">${r.name||'–'}</span></div></td>
+    <td class="col-mono">${r.phone||'–'}</td>
+    <td class="col-dim">${r.age||'–'}</td>
+    <td>${bloodBadge(r.blood_group)}</td>
+    <td>${del$('patients',r.id)}</td></tr>`).join('');
+}
+
+function rDoctors(rows) {
+  const tb = document.getElementById('doctors-tbody');
+  if (!rows.length) { tb.innerHTML='<tr><td colspan="6"><div class="empty"><i class="ti ti-stethoscope"></i><p>No doctors found</p></div></td></tr>'; return; }
+  tb.innerHTML = rows.map(r => `<tr>
+    <td class="col-id">#${String(r.id).padStart(3,'0')}</td>
+    <td><div class="col-name">${avHtml(r.name||'')}<span class="col-name-text">${r.name||'–'}</span></div></td>
+    <td><span class="badge b-blue">${r.specialization||'–'}</span></td>
+    <td class="col-dim">${r.email||'–'}</td>
+    <td class="col-dim" style="text-align:center">${r.dept_id||'–'}</td>
+    <td>${del$('doctors',r.id)}</td></tr>`).join('');
+}
+
+function rAppts(rows) {
+  const tb = document.getElementById('appts-tbody');
+  if (!rows.length) { tb.innerHTML='<tr><td colspan="6"><div class="empty"><i class="ti ti-calendar-event"></i><p>No appointments found</p></div></td></tr>'; return; }
+  tb.innerHTML = rows.map(r => `<tr>
+    <td class="col-id">#${String(r.id).padStart(3,'0')}</td>
+    <td class="col-dim" style="text-align:center">${r.p_id||'–'}</td>
+    <td class="col-dim" style="text-align:center">${r.d_id||'–'}</td>
+    <td class="col-dim">${fmtDate(r.a_date)}</td>
+    <td class="col-dim">${r.reason||'–'}</td>
+    <td>${del$('appointments',r.id)}</td></tr>`).join('');
+}
+
+function rDepts(rows) {
+  const tb = document.getElementById('depts-tbody');
+  if (!rows.length) { tb.innerHTML='<tr><td colspan="4"><div class="empty"><i class="ti ti-building-hospital"></i><p>No departments found</p></div></td></tr>'; return; }
+  tb.innerHTML = rows.map(r => `<tr>
+    <td class="col-id">#${String(r.id).padStart(3,'0')}</td>
+    <td class="col-name-text">${r.name||'–'}</td>
+    <td class="col-dim">${r.location||'–'}</td>
+    <td>${del$('departments',r.id)}</td></tr>`).join('');
+}
+
+function rStaff(rows) {
+  const tb = document.getElementById('staff-tbody');
+  if (!rows.length) { tb.innerHTML='<tr><td colspan="5"><div class="empty"><i class="ti ti-id-badge"></i><p>No staff found</p></div></td></tr>'; return; }
+  const roleColor = { Nurse:'b-green', Doctor:'b-blue', Admin:'b-purple', Technician:'b-amber' };
+  tb.innerHTML = rows.map(r => `<tr>
+    <td class="col-id">#${String(r.id).padStart(3,'0')}</td>
+    <td><div class="col-name">${avHtml(r.name||'')}<span class="col-name-text">${r.name||'–'}</span></div></td>
+    <td><span class="badge ${roleColor[r.role]||'b-gray'}">${r.role||'–'}</span></td>
+    <td class="col-dim">${r.shift_time||'–'}</td>
+    <td>${del$('staff',r.id)}</td></tr>`).join('');
+}
+
+function rInventory(rows) {
+  const tb = document.getElementById('inv-tbody');
+  if (!rows.length) { tb.innerHTML='<tr><td colspan="5"><div class="empty"><i class="ti ti-package"></i><p>No inventory items found</p></div></td></tr>'; return; }
+  tb.innerHTML = rows.map(r => {
+    const q = Number(r.qty||0);
+    const qb = q<100 ? `<span class="badge b-red">${q}</span>` : q<500 ? `<span class="badge b-amber">${q}</span>` : `<span class="badge b-green">${q}</span>`;
+    return `<tr>
+      <td class="col-id">#${String(r.id).padStart(3,'0')}</td>
+      <td class="col-name-text">${r.item_name||'–'}</td>
+      <td>${qb}</td>
+      <td class="col-dim">${fmtDate(r.expiry_date)}</td>
+      <td>${del$('inventory',r.id)}</td></tr>`;
+  }).join('');
+}
+
+function rBilling(rows) {
+  const tb = document.getElementById('bill-tbody');
+  if (!rows.length) { tb.innerHTML='<tr><td colspan="5"><div class="empty"><i class="ti ti-receipt"></i><p>No bills found</p></div></td></tr>'; return; }
+  const mc = {Cash:'b-green',Card:'b-blue',UPI:'b-purple',Insurance:'b-amber'};
+  tb.innerHTML = rows.map(r => `<tr>
+    <td class="col-id">#${String(r.id).padStart(3,'0')}</td>
+    <td class="col-dim" style="text-align:center">${r.p_id||'–'}</td>
+    <td class="col-amt">₹${Number(r.amount||0).toLocaleString('en-IN')}</td>
+    <td><span class="badge ${mc[r.payment_mode]||'b-gray'}">${r.payment_mode||'–'}</span></td>
+    <td>${del$('billing',r.id)}</td></tr>`).join('');
+}
+
+/* ── DASHBOARD ─────────────────────────────────────────────── */
+async function loadDash() {
+  for (const t of ['patients','doctors','appointments','billing','staff','departments','inventory']) {
+    try {
+      const d = await api('/api/'+t);
+      const rows = Array.isArray(d)?d:(d.data||d.rows||[]);
+      S.data[t] = rows;
+      const b = document.getElementById('nb-'+t); if(b) b.textContent = rows.length;
+    } catch(e) {}
+  }
+  document.getElementById('ds-patients').textContent    = (S.data.patients||[]).length;
+  document.getElementById('ds-doctors').textContent     = (S.data.doctors||[]).length;
+  document.getElementById('ds-appointments').textContent= (S.data.appointments||[]).length;
+  document.getElementById('ds-billing').textContent     = (S.data.billing||[]).length;
+  document.getElementById('ds-staff').textContent       = (S.data.staff||[]).length;
+  document.getElementById('ds-depts').textContent       = (S.data.departments||[]).length;
+  document.getElementById('ds-inventory').textContent   = (S.data.inventory||[]).length;
+  document.getElementById('ds-billing2').textContent    = (S.data.billing||[]).length;
+
+  const pts = (S.data.patients||[]).slice(-5).reverse();
+  const act = document.getElementById('dash-activity');
+  if (pts.length) {
+    act.innerHTML = pts.map(p => {
+      const pc = pal(p.name||'');
+      return `<div class="act-row">
+        <div class="act-av" style="background:${pc.bg};color:${pc.fg};">${ini(p.name||'')}</div>
+        <div class="act-name">${p.name||'–'}<div class="act-sub">Patient — ${p.blood_group||'Unknown blood group'}</div></div>
+        <span class="act-id">#${String(p.id).padStart(3,'0')}</span>
+      </div>`;
+    }).join('');
+  } else {
+    act.innerHTML = '<div class="empty" style="padding:30px 0;"><i class="ti ti-users"></i><p>No patient records yet</p></div>';
+  }
+}
+
+/* ── ADD RECORD ────────────────────────────────────────────── */
+function v(id) { return (document.getElementById(id)||{}).value||''; }
+function clearForm(ids) { ids.forEach(id => { const el=document.getElementById(id); if(el) el.value=''; }); }
+async function addRecord(tbl, payload, required) {
+  for (const r of required) { if (!v(r)) { toast('Please fill in all required fields','warning'); return; } }
+  try {
+    await api('/api/'+tbl, 'POST', payload);
+    toast('Record added', 'success');
+    await loadTbl(tbl);
+  } catch(e) { toast('Error: '+e.message, 'error'); }
+}
+
+/* ── DELETE ────────────────────────────────────────────────── */
+function askDelete(tbl, id) {
+  openModal('delete-modal');
+  document.getElementById('confirm-del').onclick = async () => {
+    closeModal('delete-modal');
+    try {
+      await api('/api/'+tbl+'/'+id, 'DELETE');
+      toast('Record deleted', 'success');
+      await loadTbl(tbl);
+    } catch(e) { toast('Error: '+e.message, 'error'); }
+  };
+}
+
+/* ── SEARCH & FILTER ───────────────────────────────────────── */
+function clientSearch(input, tbodyId) {
+  const t = Object.keys(TM).find(k => TM[k].tbody === tbodyId);
+  S.search[tbodyId] = input.value.toLowerCase();
+  if (t) drawTbl(t);
+}
+function setChip(btn, tbodyId, key, val) {
+  btn.closest('.chip-group').querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  btn.classList.add('on');
+  S.chips[tbodyId] = {key, val};
+  const t = Object.keys(TM).find(k => TM[k].tbody === tbodyId);
+  if (t) drawTbl(t);
+}
+function invFilter(btn, mode) {
+  btn.closest('.chip-group').querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  btn.classList.add('on');
+  S.invMode = mode;
+  let rows = S.data.inventory || [];
+  if (mode === 'low') rows = rows.filter(r => Number(r.qty||0) < 100);
+  rInventory(rows);
+  const cnt = document.getElementById('inventory-count');
+  if (cnt) cnt.textContent = rows.length + ' record' + (rows.length!==1?'s':'');
+}
+function toggleForm(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'none' ? '' : 'none';
+}
+
+/* ── SQL ───────────────────────────────────────────────────── */
+async function runQuery() {
+  const sql = document.getElementById('sql-editor').value.trim();
+  if (!sql) { toast('Enter a SQL query','warning'); return; }
+  const res = document.getElementById('query-result');
+  res.innerHTML = '<div class="loading"><div class="spinner"></div> Running…</div>';
+  try {
+    const d = await api('/api/query','POST',{query:sql});
+    const rows = Array.isArray(d)?d:(d.data||d.rows||d.result||[]);
+    if (!rows.length) { res.innerHTML='<div class="empty" style="padding:30px 0;"><i class="ti ti-check"></i><p>Query executed — no rows returned</p></div>'; return; }
+    const cols = Object.keys(rows[0]);
+    res.innerHTML = `<div class="table-scroll" style="margin-top:14px;"><table>
+      <thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td class="col-dim">${r[c]??'NULL'}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>
+    <div style="font-size:11.5px;color:var(--text3);margin-top:8px;padding:0 2px;font-weight:500;">${rows.length} row${rows.length!==1?'s':''} returned</div>`;
+  } catch(e) {
+    res.innerHTML = `<div class="test-msg err" style="margin-top:12px;">✗ ${e.message}</div>`;
+  }
+}
+function ins(s) { const el=document.getElementById('sql-editor'); el.value+=s; el.focus(); }
+
+/* ── REFRESH ───────────────────────────────────────────────── */
+function refreshPage() {
+  if (!S.connected) { toast('Not connected to database','warning'); return; }
+  if (S.page === 'dashboard') loadDash();
+  else if (TM[S.page]) loadTbl(S.page);
+}
+
+/* ── TOAST ─────────────────────────────────────────────────── */
+function toast(msg, type='success') {
+  const w = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  const ic = {success:'ti-check',error:'ti-x',warning:'ti-alert-triangle'};
+  el.innerHTML = `<i class="ti ${ic[type]||'ti-info-circle'}"></i>${msg}`;
+  w.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+/* ── INIT ──────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('conn-api').value = S.api;
+  connect().catch(() => {});
+});
+</script>
+</body>
+</html>
